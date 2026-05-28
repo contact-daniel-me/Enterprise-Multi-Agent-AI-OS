@@ -27,7 +27,7 @@ export function App() {
 
       <section className="panel">
         <h2>Workflow Visualization</h2>
-        <p>Planner -> Research -> Tool Router -> Execution -> Evaluator -> Memory</p>
+        <p>Planner → Research → Tool Router → Execution → Evaluator → Memory</p>
       </section>
 
       <section className="panel">
