@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+  api-gateway:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ../../:/app
+    command: sh -c "pip install -r backend/requirements.txt && uvicorn backend.api_gateway.app.main:app --host 0.0.0.0 --port 8000"
+    env_file:
+      - ../../.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - orchestrator
+
+  orchestrator:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ../../:/app
+    command: sh -c "pip install -r backend/requirements.txt && uvicorn backend.orchestrator.app.main:app --host 0.0.0.0 --port 8001"
+    env_file:
+      - ../../.env
+    ports:
+      - "8001:8001"
+    depends_on:
+      - redis
+      - postgres
+
+  memory-service:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ../../:/app
+    command: sh -c "pip install -r backend/requirements.txt && uvicorn backend.memory_service.app.main:app --host 0.0.0.0 --port 8002"
+    ports:
+      - "8002:8002"
+
+  tool-router:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ../../:/app
+    command: sh -c "pip install -r backend/requirements.txt && uvicorn backend.tool_router.app.main:app --host 0.0.0.0 --port 8003"
+    ports:
+      - "8003:8003"
+
+  worker:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ../../:/app
+    command: sh -c "pip install -r backend/requirements.txt && python backend/workers/app/worker.py"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: maos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports:
+      - "3000:3000"
